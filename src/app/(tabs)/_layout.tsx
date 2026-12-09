@@ -5,7 +5,7 @@ import { C } from '@/theme/tokens';
 
 export default function TabsLayout() {
   return (
-    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.canvas } }}>
+    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, lazy: false, sceneStyle: { backgroundColor: C.canvas } }}>
       <Tabs.Screen name="index" options={{ title: 'Today' }} />
       <Tabs.Screen name="poets" options={{ title: 'Poets' }} />
       <Tabs.Screen name="saved" options={{ title: 'Saved' }} />

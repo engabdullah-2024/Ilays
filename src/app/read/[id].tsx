@@ -1,14 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useShallow } from 'zustand/react/shallow';
 
 import { BookmarkIcon, ChevronLeft, Chip, NavBar, Segmented, T, Tap } from '@/components/ui';
 import { hadraawi } from '@/content/hadraawi';
 import { getPoem } from '@/content/poems';
 import type { Poem, PoemLine } from '@/content/types';
-import { isLastLine, leadLetter, nextLine, prevLine, progress, sharedLeadLetter } from '@/lib/reader';
+import { isLastLine, nextLine, prevLine, progress, sharedLeadLetter } from '@/lib/reader';
 import { minutesToRead } from '@/lib/today';
 import { useAppStore } from '@/store/app-store';
 import { C, DayReader, F, NightReader, READER_SIZES, type ReaderTheme } from '@/theme/tokens';
@@ -35,7 +36,16 @@ function Missing() {
 
 function Reader({ poem, back }: { poem: Poem; back: string }) {
   const insets = useSafeAreaInsets();
-  const { prefs, saved, toggleSaved, setTextSize, setNight, setEnglish } = useAppStore();
+  const { prefs, isSaved, toggleSaved, setTextSize, setNight, setEnglish } = useAppStore(
+    useShallow((s) => ({
+      prefs: s.prefs,
+      isSaved: s.saved.includes(poem.id),
+      toggleSaved: s.toggleSaved,
+      setTextSize: s.setTextSize,
+      setNight: s.setNight,
+      setEnglish: s.setEnglish,
+    })),
+  );
   const t: ReaderTheme = prefs.night ? NightReader : DayReader;
   const size = READER_SIZES[prefs.textSize];
   const total = poem.lines.length;
@@ -45,7 +55,6 @@ function Reader({ poem, back }: { poem: Poem; back: string }) {
 
   const hasEnglish = poem.lines.some((l) => l.en);
   const lead = useMemo(() => sharedLeadLetter(poem.lines.map((l) => l.so)), [poem]);
-  const isSaved = saved.includes(poem.id);
   const last = isLastLine(current, total);
   const line = poem.lines[current];
   const poetName = poem.poetId === 'hadraawi' ? hadraawi.name : 'Ilays';
@@ -89,8 +98,10 @@ function Reader({ poem, back }: { poem: Poem; back: string }) {
         data={poem.lines}
         keyExtractor={(_, i) => String(i)}
         contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 24 }}
-        initialNumToRender={40}
-        windowSize={11}
+        initialNumToRender={14}
+        maxToRenderPerBatch={20}
+        windowSize={9}
+        removeClippedSubviews
         onScrollToIndexFailed={({ index, averageItemLength }) => {
           list.current?.scrollToOffset({ offset: index * averageItemLength, animated: false });
           setTimeout(() => list.current?.scrollToIndex({ index, viewPosition: 0.35, animated: true }), 120);
@@ -107,35 +118,10 @@ function Reader({ poem, back }: { poem: Poem; back: string }) {
             {poem.note ? <T style={[styles.note, { color: t.mid, backgroundColor: t.card }]}>{poem.note}</T> : null}
           </View>
         }
-        renderItem={({ item, index }) => {
-          const on = index === current;
-          const l = leadLetter(item.so);
-          const at = l ? item.so.indexOf(item.so.match(/\p{L}/u)![0]) : -1;
-          return (
-            <Pressable
-              onPress={() => setCurrent(index)}
-              accessibilityRole="button"
-              accessibilityLabel={`Line ${index + 1}: ${item.so}`}
-              accessibilityState={{ selected: on }}
-              style={[styles.line, item.stanzaStart && { marginTop: 18 }, on && { backgroundColor: t.hi }]}>
-              <T style={[styles.num, { color: on ? C.goldNum : t.dim }]}>{index + 1}</T>
-              <View style={{ flex: 1, gap: 4 }}>
-                <T style={{ fontFamily: on ? F.bold : F.medium, fontSize: size, lineHeight: Math.round(size * 1.3), letterSpacing: -0.4, color: on ? t.ink : t.dim }}>
-                  {on && at >= 0 ? (
-                    <>
-                      {item.so.slice(0, at)}
-                      <T style={styles.leadPill}>{item.so[at]}</T>
-                      {item.so.slice(at + 1)}
-                    </>
-                  ) : (
-                    item.so
-                  )}
-                </T>
-                {on && prefs.english && item.en ? <T style={{ fontSize: 15, color: t.mid }}>{item.en}</T> : null}
-              </View>
-            </Pressable>
-          );
-        }}
+        extraData={`${current}-${size}-${prefs.night}-${prefs.english}`}
+        renderItem={({ item, index }) => (
+          <LineRow item={item} index={index} on={index === current} size={size} t={t} english={prefs.english} onSelect={setCurrent} />
+        )}
       />
 
       {line.word ? (
@@ -219,6 +205,53 @@ function Reader({ poem, back }: { poem: Poem; back: string }) {
     </View>
   );
 }
+
+const LETTER = /\p{L}/u;
+
+/** One line of the poem. Memoised so moving to the next line re-renders two rows, not all of them. */
+const LineRow = memo(function LineRow({
+  item,
+  index,
+  on,
+  size,
+  t,
+  english,
+  onSelect,
+}: {
+  item: PoemLine;
+  index: number;
+  on: boolean;
+  size: number;
+  t: ReaderTheme;
+  english: boolean;
+  onSelect: (i: number) => void;
+}) {
+  const at = on ? item.so.search(LETTER) : -1;
+  return (
+    <Pressable
+      onPress={() => onSelect(index)}
+      accessibilityRole="button"
+      accessibilityLabel={`Line ${index + 1}: ${item.so}`}
+      accessibilityState={{ selected: on }}
+      style={[styles.line, item.stanzaStart && { marginTop: 18 }, on && { backgroundColor: t.hi }]}>
+      <T style={[styles.num, { color: on ? C.goldNum : t.dim }]}>{index + 1}</T>
+      <View style={{ flex: 1, gap: 4 }}>
+        <T style={{ fontFamily: on ? F.bold : F.medium, fontSize: size, lineHeight: Math.round(size * 1.3), letterSpacing: -0.4, color: on ? t.ink : t.dim }}>
+          {at >= 0 ? (
+            <>
+              {item.so.slice(0, at)}
+              <T style={styles.leadPill}>{item.so[at]}</T>
+              {item.so.slice(at + 1)}
+            </>
+          ) : (
+            item.so
+          )}
+        </T>
+        {on && english && item.en ? <T style={{ fontSize: 15, color: t.mid }}>{item.en}</T> : null}
+      </View>
+    </Pressable>
+  );
+});
 
 function SheetRow({ label, ink, children }: { label: string; ink: string; children: React.ReactNode }) {
   return (

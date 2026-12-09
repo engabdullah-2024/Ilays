@@ -13,9 +13,9 @@ export function Intro({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
       if (reduce) a.setValue(1);
-      else Animated.timing(a, { toValue: 1, duration: 800, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
+      else Animated.timing(a, { toValue: 1, duration: 600, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: true }).start();
     });
-    const t = setTimeout(onDone, 2200);
+    const t = setTimeout(onDone, 1400);
     return () => clearTimeout(t);
   }, [a, onDone]);
 

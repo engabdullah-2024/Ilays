@@ -10,7 +10,7 @@ import { sharedLeadLetter } from '@/lib/reader';
 import { greeting, minutesToRead, poemOfTheDay } from '@/lib/today';
 import { C, F } from '@/theme/tokens';
 
-const portrait = require('@/assets/images/hadraawi.png');
+const portrait = require('@/assets/images/hadraawi.jpg');
 
 const START_HERE: { id: string; tile: [string, string] }[] = [
   { id: 'practice-hooyo', tile: ['#FDE2DE', '#B0342A'] },

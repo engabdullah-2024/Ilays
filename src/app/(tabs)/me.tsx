@@ -1,7 +1,11 @@
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useShallow } from 'zustand/react/shallow';
 
-import { LargeTitle, ListGroup, Segmented, SwitchRow, T } from '@/components/ui';
+import { LargeTitle, ListGroup, ListRow, Segmented, SwitchRow, T } from '@/components/ui';
+import { developer } from '@/content/developer';
 import { hadraawi } from '@/content/hadraawi';
 import { readingStreak } from '@/lib/streak';
 import { useAppStore } from '@/store/app-store';
@@ -9,7 +13,9 @@ import { C, F } from '@/theme/tokens';
 
 export default function Me() {
   const insets = useSafeAreaInsets();
-  const { finished, saved, readDays, prefs, setTextSize, setNight, setEnglish } = useAppStore();
+  const { finished, saved, readDays, prefs, setTextSize, setNight, setEnglish } = useAppStore(
+    useShallow((s) => ({ finished: s.finished, saved: s.saved, readDays: s.readDays, prefs: s.prefs, setTextSize: s.setTextSize, setNight: s.setNight, setEnglish: s.setEnglish })),
+  );
   const streak = readingStreak(readDays, new Date());
 
   return (
@@ -51,6 +57,15 @@ export default function Me() {
             Ilays helps young Somali readers enjoy poems in their mother tongue. Version 1 has the poems of Abwaan {hadraawi.name}. More poets are coming.
           </T>
         </ListGroup>
+        <ListGroup>
+          <ListRow
+            first
+            lead={<Image source={require('@/assets/images/developer.jpg')} style={styles.devPhoto} contentFit="cover" />}
+            title={developer.name}
+            subtitle="Developer of Ilays"
+            onPress={() => router.push('/developer')}
+          />
+        </ListGroup>
         <T style={styles.foot}>
           Poems by {hadraawi.fullName}. Facts about his life: {hadraawi.source.replace('Source: ', '')}.
         </T>
@@ -77,5 +92,6 @@ const styles = StyleSheet.create({
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', marginLeft: 16, paddingRight: 16, paddingVertical: 8, gap: 12 },
   rowTitle: { flex: 1, fontFamily: F.semibold, fontSize: 17, letterSpacing: -0.2, color: C.ink },
   foot: { fontSize: 13, lineHeight: 18, color: C.muted, paddingHorizontal: 20 },
+  devPhoto: { width: 36, height: 36, borderRadius: 10, backgroundColor: '#FFFFFF' },
   para: { fontSize: 15, lineHeight: 22, color: C.body, padding: 16 },
 });

@@ -10,7 +10,7 @@ import { poemsByLetter } from '@/content/poems';
 import { useAppStore } from '@/store/app-store';
 import { C, F } from '@/theme/tokens';
 
-const portrait = require('@/assets/images/hadraawi.png');
+const portrait = require('@/assets/images/hadraawi.jpg');
 const groups = poemsByLetter();
 const total = groups.reduce((n, g) => n + g.poems.length, 0);
 

@@ -34,6 +34,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.canvas } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="read/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="developer" options={{ animation: 'slide_from_right', contentStyle: { backgroundColor: C.night } }} />
         <Stack.Screen name="done/[id]" options={{ animation: 'slide_from_bottom', contentStyle: { backgroundColor: C.night } }} />
       </Stack>
       {intro ? <Intro onDone={closeIntro} /> : null}
