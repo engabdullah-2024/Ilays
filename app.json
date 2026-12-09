@@ -36,6 +36,11 @@
     "platforms": [
       "android"
     ],
-    "owner": "engabdullah2025"
+    "owner": "engabdullah2025",
+    "extra": {
+      "eas": {
+        "projectId": "bbd591c2-ef98-4e4f-929c-1e453285ef20"
+      }
+    }
   }
 }
