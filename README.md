@@ -1,56 +1,95 @@
-# Welcome to your Expo app 👋
+# Ilays
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Ilays ("light") is an Android app that helps Somali children, at home and in the diaspora, read poetry in their mother tongue.
+
+Version 1 has the poems of **Abwaan Hadraawi** (Maxamed Ibraahim Warsame, 1943 to 2022). More poets will come in later versions. Ilays is for reading only: there is no audio.
+
+## What's in the app
+
+- **Today:** a poem of the day, Hadraawi's story ring and a short "Start here" list.
+- **Poets:** Hadraawi's page with his photo, 60 poems grouped A to Z with a letter index, and an About tab with his life, songs, books and award.
+- **Reader:** read one line at a time, with three text sizes, light and night themes, saved poems and verse spacing for long poems. The practice poem also shows English and word meanings.
+- **Done:** "Waad akhriday!" with lines read, days in a row and poems read.
+- **Saved** and **Me:** saved poems, reading progress, reading settings and a page about the developer.
+
+Everything is stored on the device. There are no accounts, ads or tracking.
+
+## Tech
+
+- Expo SDK 58, React Native 0.88, TypeScript (strict)
+- Expo Router with a custom iOS-style tab bar and stack navigation
+- Zustand with AsyncStorage for on-device progress
+- Inter font, react-native-svg for the logo and icons, expo-image for photos
+- Jest (jest-expo) for tests
 
 ## Get started
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+You need Node.js 20 or newer.
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+```bash
+npx expo start --android
+```
 
-### Other setup steps
+Press `a` to open the app on an Android emulator or a connected phone.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Checks
 
-## Learn more
+Run these before every commit:
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx tsc --noEmit
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo lint
+```
 
-## Join the community
+```bash
+npx jest
+```
 
-Join our community of developers creating universal apps.
+```bash
+npx expo export --platform android
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Build for a phone
+
+Ilays uses EAS Build:
+
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
+
+## Project layout
+
+```
+src/
+  app/          screens (Expo Router)
+    (tabs)/     Today, Poets, Saved, Me
+    read/[id]   the reader
+    done/[id]   finished-poem screen
+    developer   about the developer
+  components/   shared UI, logo, tab bar, intro
+  content/      poems (hadraawi-poems.json), Hadraawi facts, developer facts
+  lib/          reader, streak and "today" helpers
+  store/        saved poems, progress and settings
+  theme/        design tokens (colours, fonts, sizes)
+assets/images/  icons, splash, photos
+```
+
+## Rights
+
+- **Poems:** Hadraawi's poems are protected by copyright. The texts in this repository are for development only. Written permission from his family or rights holders is needed before the app is published.
+- **Photos:** Hadraawi's photo needs the photographer's permission before publishing.
+- **Facts:** Hadraawi's life story is adapted from Wikipedia, "Mohamed Ibrahim Warsame", under CC BY-SA 4.0.
+
+## Developer
+
+Made by **Abdalla Ali**, Mogadishu, Somalia.
+
+- Website: [engabdalla.dev](https://engabdalla.dev)
+- GitHub: [@engabdullah-2024](https://github.com/engabdullah-2024)
